@@ -21,9 +21,10 @@
   --fav: #D99400;
   --shadow: 0 1px 2px rgba(20,24,41,.05), 0 8px 24px rgba(20,24,41,.06);
   --scrim: rgba(14,17,32,.42);
-  --f-display: "Anuphan", "IBM Plex Sans Thai", system-ui, sans-serif;
-  --f-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* ฟอนต์แบรนด์ CosMD: Manrope (อังกฤษ/ตัวเลข) + Sukhumvit Thai (ไทย) · เครื่องที่ไม่มี Sukhumvit ใช้ Noto Sans Thai แทน */
+  --f-display: "Manrope", "Sukhumvit Set", "Sukhumvit Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --f-body: "Manrope", "Sukhumvit Set", "Sukhumvit Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --f-mono: "Manrope", "Sukhumvit Set", "Sukhumvit Thai", "Noto Sans Thai", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -61,7 +62,7 @@ p { margin: 0; }
 a { color: var(--accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
 .small { font-size: 12.5px; }
@@ -136,7 +137,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
 a.tile:hover { border-color: var(--accent); }
-.tile .k-val { font-family: var(--f-display); font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .k-val { font-family: var(--f-display); font-size: 30px; font-weight: 700; line-height: 1.1; }
 .tile .k-sub { font-size: 12.5px; color: var(--muted); }
 .tile.warn .k-val { color: var(--warn); }
 .tile.bad .k-val { color: var(--bad); }

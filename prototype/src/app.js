@@ -126,6 +126,9 @@ function previewFrame(p, f) {
 
 /* ---------- seed ---------- */
 const NOW = () => new Date();
+/* ข้อมูลจำลอง: โพสต์ช่วงค่ำได้ผลดีกว่า และแต่ละช่องทางโตไม่เท่ากัน (ค่าคูณของโพสต์ช่วงก่อน) */
+const slotBoost = d => { const h = d.getHours(); return h >= 19 || h < 1 ? 1.3 : h >= 15 ? 1.05 : h >= 11 ? .95 : .7; };
+const HIST_DRIFT = { tiktok: .62, instagram: .85, facebook: 1.05, youtube: .9, line: 1.6, web: 1.1, x: 1.2, lemon8: .9 };
 function genMetrics(c, ch, rnd, age) {
   const base = { tiktok: 21000, instagram: 9200, facebook: 7400, youtube: 6100, web: 2300, x: 1900, line: 5200, lemon8: 2700 }[ch];
   const tf = { reel: 1.3, video: 1, image: .7, carousel: .9, article: .6 }[c.type];
@@ -153,7 +156,7 @@ function seed() {
       tiktok: { connected: true, account: '@glowlab', audited: false }, x: { connected: false }, lemon8: { connected: false }, line: { connected: true, account: 'LINE OA @glowlab' }, web: { connected: true, account: 'glowlab.co.th/blog' } },
     p2: Object.fromEntries(CH_ORDER.map(k => [k, { connected: false }])),
   };
-  const S0 = { v: 2, uid: null, pid: 'p1', users, projects, chans, content: [], log: [] };
+  const S0 = { v: 3, uid: null, pid: 'p1', users, projects, chans, content: [], log: [] };
   S = S0;
   const at = (off, t) => { const d = addDays(startOfDay(now), off); const [h, m] = t.split(':').map(Number); d.setHours(h, m); return toLocal(d); };
   // off, time, title, type, work, channels, owner, status, pillar, art, c1, c2, nImages, caption
@@ -180,8 +183,30 @@ function seed() {
     ['p2', 2, '09:00', 'เมนูใหม่ เอสเย็นมะพร้าว', 'image', 'โพสต์ทั่วไป', ['facebook', 'instagram', 'line'], 'u4', 'review', 2, 'cup', '#E9F5F2', '#2E8B74', 1, 'เมนูใหม่ประจำเดือน หอมมะพร้าว ไม่หวานมาก'],
     ['p2', 5, '10:00', 'รู้จักเมล็ดกาแฟคั่วกลาง', 'carousel', 'โพสต์ทั่วไป', ['instagram', 'lemon8'], 'u4', 'draft', 0, 'beans', '#FBEBD3', '#6B3E12', 2, ''],
   ];
+  /* ประวัติย้อนหลังให้ Dashboard เทียบช่วงก่อนได้ (เผยแพร่แล้วทั้งหมด) */
+  const HIST = [
+    ['ครีมกันแดดเนื้อไหนเหมาะกับผิวมัน', 'reel', 'VDO', ['tiktok', 'instagram', 'facebook'], 'u3', 0, 'tube', '#FFF1A8', '#E0A800'],
+    ['เปิดกล่องเซ็ตผิวใส 3 ชิ้น', 'video', 'VDO', ['youtube', 'facebook'], 'u3', 1, 'jar', '#FFE0EC', '#D04F86'],
+    ['5 ความเชื่อผิดๆ เรื่องสิว', 'carousel', 'โพสต์ทั่วไป', ['instagram', 'facebook', 'lemon8'], 'u4', 0, 'bottle', '#E0F0FF', '#3E7FD6'],
+    ['โปรฯ วันเงินเดือนออก ซื้อ 1 แถม 1', 'image', 'Broadcast', ['facebook', 'line', 'instagram'], 'u4', 2, 'jar', '#FFD1D1', '#D7263D'],
+    ['เบื้องหลังการถ่ายรีวิวในสตูดิโอ', 'reel', 'VDO', ['tiktok', 'instagram'], 'u3', 3, 'bottle', '#D6F5F1', '#1D8C7E'],
+    ['ผิวแห้งช่วงหน้าหนาว ดูแลยังไง', 'article', 'บทความ / SEO', ['web', 'facebook', 'line'], 'u4', 0, 'jar', '#E8EEFF', '#5B6CF0'],
+    ['รีวิวโฟมล้างหน้าสูตรอ่อนโยน', 'reel', 'VDO', ['tiktok', 'youtube', 'facebook'], 'u3', 1, 'tube', '#E1F7E8', '#2E9E6A'],
+    ['ลูกค้าเล่า: รอยสิวจางลงใน 1 เดือน', 'carousel', 'โพสต์ทั่วไป', ['instagram', 'facebook', 'lemon8'], 'u4', 4, 'bottle', '#F1E6FF', '#7A4FD0'],
+    ['ทาเซรั่มกี่หยดถึงจะพอดี', 'reel', 'VDO', ['tiktok', 'instagram', 'youtube'], 'u3', 0, 'bottle', '#FFEFD6', '#E8730C'],
+    ['แจกโค้ดส่งฟรีสุดสัปดาห์', 'image', 'Broadcast', ['line', 'facebook'], 'u4', 2, 'jar', '#FFE3C7', '#C9822B'],
+    ['วิตามินซีกับเรตินอลใช้ด้วยกันได้ไหม', 'article', 'บทความ / SEO', ['web', 'facebook', 'x'], 'u4', 0, 'bottle', '#FFF6CC', '#D9A400'],
+    ['วันหนึ่งของทีม Glow Lab', 'video', 'VDO', ['youtube', 'facebook', 'instagram'], 'u3', 3, 'jar', '#DDF3FF', '#2B8BC4'],
+    ['ทริกแต่งหน้าให้ติดทนทั้งวัน', 'reel', 'VDO', ['tiktok', 'instagram', 'facebook'], 'u3', 0, 'tube', '#FFDDE5', '#E63E6D'],
+    ['รีวิวมาสก์หน้าข้ามคืน', 'video', 'VDO', ['youtube', 'tiktok'], 'u3', 1, 'jar', '#E5E0FF', '#6B4FC8'],
+    ['คำถามยอดฮิต: ใช้สกินแคร์กี่ตัวดี', 'carousel', 'โพสต์ทั่วไป', ['instagram', 'facebook', 'lemon8'], 'u4', 0, 'bottle', '#DFF7EF', '#1F9D73'],
+    ['ฟีดแบ็กลูกค้าประจำเดือน', 'image', 'โพสต์ทั่วไป', ['facebook', 'instagram', 'line'], 'u4', 4, 'jar', '#FCE8D2', '#B86B1B'],
+  ];
+  const HIST_OFF = [-61, -58, -56, -53, -50, -48, -45, -42, -40, -37, -35, -33, -31, -29, -27, -26];
+  const HIST_T = ['20:00', '19:00', '12:00', '09:00', '21:00', '10:00', '19:30', '12:30', '20:30', '08:30', '11:00', '18:00', '21:00', '20:00', '12:00', '09:30'];
+  HIST.forEach((h, i) => rows.push(['p1', HIST_OFF[i], HIST_T[i], h[0], h[1], h[2], h[3], h[4], 'published', h[5], h[6], h[7], h[8], 1, '', true]));
   rows.forEach((r, i) => {
-    const [project, off, t, title, type, work, chs, owner, status, pillar, art, c1, c2, nImg, caption] = r;
+    const [project, off, t, title, type, work, chs, owner, status, pillar, art, c1, c2, nImg, caption, hist] = r;
     const date = t === 'NEXT' ? (() => { const d = new Date(now.getTime() + 3 * 36e5); d.setMinutes(0); return toLocal(d); })() : at(off, t);
     const media = Array.from({ length: nImg }, (_, k) => k ? { art, c1: c2, c2: c1 } : { art, c1, c2 });
     const c = { id: 'c' + (i + 1), project, title, type, work, channels: chs, owner, status, pillar: PILLARS[pillar].name, date, caption, media,
@@ -196,7 +221,9 @@ function seed() {
         else if (off > -3 && (ch === 'x' || ch === 'lemon8')) { c.results[ch] = { state: 'manual-todo', reason: m.reason }; continue; }
         else c.results[ch] = { state: 'manual-done', url: CH[ch].url, at: date, by: owner };
         if (ch === 'lemon8' && off > -6) continue;
-        c.metrics[ch] = { ...genMetrics(c, ch, rnd, age), src: statsOk(ch) ? 'api' : 'manual', at: toLocal(now) };
+        const mt = genMetrics(c, ch, rnd, age), f = slotBoost(parse(date)) * (hist ? (HIST_DRIFT[ch] || 1) : 1);
+        for (const k of Object.keys(FIELDS)) if (mt[k] != null) mt[k] = Math.round(mt[k] * f);
+        c.metrics[ch] = { ...mt, src: statsOk(ch) ? 'api' : 'manual', at: toLocal(now) };
       }
       S.pid = 'p1';
     }
@@ -216,17 +243,18 @@ function seed() {
     { pid: 'p1', at: toLocal(addDays(now, -2)), uid: 'u2', text: 'เผยแพร่', cid: 'c9' },
     { pid: 'p2', at: toLocal(now), uid: 'u4', text: 'ส่งคอนเทนต์ให้อนุมัติ', cid: 'c20' },
   ];
+  S0.sync = { p1: toLocal(new Date(now.getTime() - 2 * 36e5)) };
   S0.uid = null; S0.pid = 'p1';
   return S0;
 }
 
 /* ---------- state ---------- */
-const KEY = 'content-studio-demo-v2';
+const KEY = 'content-studio-demo-v3';
 let S = null;
-try { const raw = localStorage.getItem(KEY); const s = raw && JSON.parse(raw); S = s && s.v === 2 ? s : null; } catch (e) { S = null; }
+try { const raw = localStorage.getItem(KEY); const s = raw && JSON.parse(raw); S = s && s.v === 3 ? s : null; } catch (e) { S = null; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* อาจเต็มเพราะรูปที่อัปโหลด: ยังใช้งานต่อได้ในหน้านี้ */ } }
 const UI = { drawer: null, modal: null, anim: false, menu: false, cal: null, calDay: null, calCh: 'all', calSt: 'all', calWork: 'all', calMine: false,
-  libQ: '', libSt: 'all', libCh: 'all', libWork: 'all', range: 30, sort: 'views', apTab: 'review', pv: null, pin: null, pvIdx: 0, switcher: false };
+  libQ: '', libSt: 'all', libCh: 'all', libWork: 'all', range: 30, dRange: 30, sort: 'views', apTab: 'review', pv: null, pin: null, pvIdx: 0, switcher: false };
 const CHS = () => S.chans[S.pid];
 const P = () => S.projects.find(p => p.id === S.pid);
 const PC = () => S.content.filter(c => c.project === S.pid);
@@ -263,6 +291,7 @@ const VIEWS = {
   calendar:  { label: 'ปฏิทินคอนเทนต์', icon: 'calendar', render: viewCalendar },
   library:   { label: 'คลังคอนเทนต์', icon: 'layers', render: viewLibrary },
   approvals: { label: 'อนุมัติ & เผยแพร่', icon: 'approve', render: viewApprovals },
+  dashboard: { label: 'Dashboard', icon: 'dash', render: viewDashboard },
   reports:   { label: 'รายงานผล', icon: 'chart', render: viewReports },
   favorites: { label: 'รายการโปรด', icon: 'star', render: viewFavorites },
   channels:  { label: 'ช่องทางที่เชื่อมต่อ', icon: 'link', render: viewChannels },
@@ -293,7 +322,7 @@ function sidebar(v) {
       <button type="button" class="sw-btn" data-act="switcher" aria-expanded="${UI.switcher}"><span class="brand-mark" style="background:${p.color}">${esc(p.name[0])}</span><span class="sw-name"><b>${esc(p.name)}</b><small>${ROLES[roleOf()].label}</small></span>${ic('right', 'sm sw-chev')}</button>
       ${UI.switcher ? `<div class="sw-menu"><div class="nav-label">สลับบริษัท / โปรเจกต์</div>${myProjects().map(x => `<a href="javascript:void 0" data-act="project:${x.id}" class="${x.id === S.pid ? 'on' : ''}"><span class="dot" style="background:${x.color}"></span>${esc(x.name)}<span class="small faint" style="margin-left:auto">${ROLES[x.roles[S.uid]].label}</span></a>`).join('')}</div>` : ''}
     </div>
-    <nav class="nav nav-group"><div class="nav-label">Workspace</div>${['overview', 'calendar', 'library', 'approvals', 'reports', 'favorites'].map(link).join('')}</nav>
+    <nav class="nav nav-group"><div class="nav-label">Workspace</div>${['overview', 'dashboard', 'calendar', 'library', 'approvals', 'reports', 'favorites'].map(link).join('')}</nav>
     <nav class="nav nav-group"><div class="nav-label">ตั้งค่า</div>${['channels', 'team'].map(link).join('')}</nav>
     <div class="side-foot">
       <div class="demo-note">ตัวอย่างนี้ใช้ข้อมูลจำลอง การเชื่อมต่อและการโพสต์เป็นการจำลองขั้นตอน สิ่งที่ทำจะเก็บไว้ในเบราว์เซอร์นี้</div>
@@ -375,7 +404,7 @@ function viewOverview() {
     <a class="tile${pend.length ? ' warn' : ''}" href="#approvals" data-act="aptab:review"><span class="eyebrow">รออนุมัติ</span><span class="k-val">${pend.length}</span><span class="k-sub">งานที่ส่งมาให้หัวหน้าตรวจ</span></a>
     <a class="tile" href="#approvals" data-act="aptab:ready"><span class="eyebrow">พร้อมเผยแพร่</span><span class="k-val">${ready.length}</span><span class="k-sub">ตั้งเวลาแล้ว ${ready.filter(c => c.status === 'scheduled').length}</span></a>
     <a class="tile${man.length ? ' bad' : ''}" href="#approvals" data-act="aptab:manual"><span class="eyebrow">ต้องโพสต์เอง</span><span class="k-val">${man.length}</span><span class="k-sub">ช่องทางที่ระบบโพสต์ให้ไม่ได้</span></a>
-    <a class="tile" href="#reports"><span class="eyebrow">ยอดวิว 30 วัน</span><span class="k-val">${fmtN(cur.v)}</span><span class="k-sub">${delta(cur.v, prev.v)}</span></a>
+    <a class="tile" href="#dashboard"><span class="eyebrow">ยอดวิว 30 วัน</span><span class="k-val">${fmtN(cur.v)}</span><span class="k-sub">${delta(cur.v, prev.v)}</span></a>
   </div>
   <div class="cols">
     <section class="card"><div class="card-head"><h2>งานของฉัน</h2><span class="pill t-neutral plain">${tasks.length}</span></div>
@@ -599,6 +628,131 @@ function viewReports() {
       <td>${api ? `<span class="src api">API ${api}</span> ` : ''}${mn ? `<span class="src manual">กรอกเอง ${mn}</span> ` : ''}${ms ? `<span class="src miss">ขาด ${ms}</span>` : ''}</td></tr>`; }).join('')}
     </tbody></table></div>` : '<div class="empty">ยังไม่มีคอนเทนต์ที่เผยแพร่ในช่วงนี้</div>'}
   </section>`;
+}
+
+
+/* ---------- dashboard ---------- */
+const SLOTS = [
+  { k: 'เช้า', t: '06–11 น.', in: h => h >= 6 && h < 11 }, { k: 'กลางวัน', t: '11–15 น.', in: h => h >= 11 && h < 15 },
+  { k: 'เย็น', t: '15–19 น.', in: h => h >= 15 && h < 19 }, { k: 'ค่ำ', t: '19–06 น.', in: h => h >= 19 || h < 6 },
+];
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const xf = v => v == null ? '–' : (v >= 10 ? Math.round(v) : v.toFixed(1)) + '×';
+const pubIn = (fromAgo, toAgo) => { const now = NOW(); return PC().filter(c => { if (c.status !== 'published') return false; const d = daysBetween(parse(c.date), now); return d >= toAgo && d < fromAgo; }); };
+/* ค่าปกติของแต่ละช่องทาง = ค่ากลางยอดวิวต่อโพสต์ใน 90 วัน ใช้เทียบโพสต์ข้ามช่องทางที่ฐานคนดูต่างกันได้ */
+function baselines() { const by = {}; for (const c of pubIn(90, 0)) for (const [ch, m] of Object.entries(c.metrics)) (by[ch] ||= []).push(m.views || 0); return Object.fromEntries(Object.entries(by).map(([k, a]) => [k, median(a)])); }
+const scoreOf = (c, base) => avg(Object.entries(c.metrics).filter(([ch]) => base[ch]).map(([ch, m]) => (m.views || 0) / base[ch]));
+function chStats(list) {
+  const o = {};
+  for (const c of list) for (const [ch, m] of Object.entries(c.metrics)) {
+    const b = (o[ch] ||= { v: 0, e: 0, ev: 0, n: 0, api: 0, man: 0 }); b.v += m.views || 0; b.n++;
+    if (m.likes != null) { b.e += (m.likes || 0) + (m.comments || 0) + (m.shares || 0); b.ev += m.views || 0; }
+    m.src === 'api' ? b.api++ : b.man++;
+  }
+  return o;
+}
+function verdict(d) {
+  if (d == null) return `<span class="verdict v-new">${ic('info', 'sm')}ข้อมูลใหม่</span>`;
+  if (d >= .1) return `<span class="verdict v-good"><b aria-hidden="true">▲</b>ดีขึ้น</span>`;
+  if (d <= -.15) return `<span class="verdict v-bad"><b aria-hidden="true">▼</b>ต้องปรับ</span>`;
+  return `<span class="verdict v-flat"><b aria-hidden="true">–</b>ทรงตัว</span>`;
+}
+const dPct = d => d == null ? '<span class="faint">–</span>' : `<span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(0)}%</span>`;
+function groupScore(list, base, key) {
+  const g = {}; for (const c of list) { const s = scoreOf(c, base); if (s == null) continue; (g[key(c)] ||= []).push(s); }
+  return Object.entries(g).map(([k, a]) => ({ k, s: avg(a), n: a.length })).sort((a, b) => b.s - a.s);
+}
+function scoreBars(rows, label) {
+  if (!rows.length) return '<div class="empty">ยังไม่มีข้อมูลในช่วงนี้</div>';
+  const max = Math.max(1.5, ...rows.map(r => r.s)) * 1.05, ref = (1 / max * 100).toFixed(1);
+  return `<div class="sbars">${rows.map(r => `<div class="sbar" tabindex="0" title="${esc(label(r.k))}: เฉลี่ย ${xf(r.s)} ของค่าปกติ จาก ${r.n} โพสต์">
+    <div class="nm"><span>${esc(label(r.k))}</span><span class="faint small">${r.n} โพสต์</span></div>
+    <div class="track"><div class="fill${r.s < .8 ? ' low' : ''}" style="width:${(r.s / max * 100).toFixed(1)}%"></div><i class="ref" style="left:${ref}%"></i></div>
+    <b class="num">${xf(r.s)}</b></div>`).join('')}
+    <div class="sbar-foot small faint"><i class="ref-key"></i>เส้นแนวตั้ง = ค่าปกติ (1×) · แถบจางกว่า = ต่ำกว่า 0.8×</div></div>`;
+}
+function heatmap(list, base) {
+  const cell = {}; for (const c of list) { const s = scoreOf(c, base); if (s == null) continue; const d = parse(c.date); const si = SLOTS.findIndex(x => x.in(d.getHours())); (cell[`${si}-${d.getDay()}`] ||= []).push(s); }
+  const vals = Object.values(cell).map(avg), lo = Math.min(...vals, 1), hi = Math.max(...vals, 1.01);
+  let best = null;
+  for (const [k, a] of Object.entries(cell)) if (a.length >= 1 && (!best || avg(a) > best.v)) best = { k, v: avg(a), n: a.length };
+  const body = SLOTS.map((sl, si) => `<div class="hm-row"><div class="hm-lbl"><b>${sl.k}</b><span class="faint small">${sl.t}</span></div>${WEEK.map(wd => {
+    const a = cell[`${si}-${wd}`]; if (!a) return `<div class="hm-cell empty" title="${TH_D[wd]} ${sl.k}: ยังไม่มีโพสต์"></div>`;
+    const v = avg(a), t = (v - lo) / (hi - lo || 1), p = Math.round(10 + t * 75);
+    return `<div class="hm-cell${p > 52 ? ' dark' : ''}" tabindex="0" style="--p:${p}%" title="${TH_D[wd]} ช่วง${sl.k}: เฉลี่ย ${xf(v)} ของค่าปกติ จาก ${a.length} โพสต์"><span>${xf(v)}</span></div>`; }).join('')}</div>`).join('');
+  const bk = best && best.k.split('-').map(Number);
+  return { html: `<div class="hm"><div class="hm-row hm-head"><div></div>${WEEK.map(d => `<div>${TH_D[d]}</div>`).join('')}</div>${body}
+    <div class="hm-legend small muted"><span>${xf(lo)}</span><i class="hm-scale"></i><span>${xf(hi)}</span><span class="faint">· ช่องว่าง = ยังไม่มีโพสต์</span></div></div>`,
+    best: best && { label: `${TH_D[bk[1]]} ช่วง${SLOTS[bk[0]].k}`, v: best.v } };
+}
+function viewDashboard() {
+  const D = UI.dRange, base = baselines();
+  const cur = pubIn(D, 0), prev = pubIn(D * 2, D);
+  const kc = viewsInWindow(D, 0), kp = viewsInWindow(D * 2, D);
+  const cs = chStats(cur), ps = chStats(prev);
+  const rows = CH_ORDER.filter(ch => cs[ch]).map(ch => { const a = cs[ch], b = ps[ch]; const per = a.v / a.n, pper = b ? b.v / b.n : null;
+    return { ch, a, per, d: pper ? (per - pper) / pper : null, er: a.ev ? a.e / a.ev : null }; }).sort((x, y) => y.a.v - x.a.v);
+  const scored = cur.map(c => ({ c, s: scoreOf(c, base), t: totals(c) })).filter(x => x.s != null);
+  const top = scored.filter(x => x.s >= 1).sort((a, b) => b.s - a.s).slice(0, 5);
+  const low = scored.filter(x => x.s < .8).sort((a, b) => a.s - b.s).slice(0, 5);
+  const pil = groupScore(cur, base, c => c.pillar), fmt = groupScore(cur, base, c => c.type);
+  const hm = heatmap(pubIn(90, 0), base);
+  const slotAll = SLOTS.map(sl => ({ sl, s: avg(pubIn(90, 0).filter(c => sl.in(parse(c.date).getHours())).map(c => scoreOf(c, base)).filter(v => v != null)) })).filter(x => x.s != null).sort((a, b) => b.s - a.s);
+  const miss = missingMetrics();
+  const good = [], bad = [];
+  const up = rows.filter(r => r.d != null && r.d >= .1).sort((a, b) => b.d - a.d)[0];
+  const dn = rows.filter(r => r.d != null && r.d <= -.15).sort((a, b) => a.d - b.d)[0];
+  if (up) good.push(`${chb(up.ch)} <b>${CH[up.ch].name}</b> ยอดวิวเฉลี่ยต่อโพสต์เพิ่มขึ้น ${Math.round(up.d * 100)}% จากช่วงก่อน`);
+  if (pil[0] && pil[0].s >= 1.1) good.push(`หมวด <b>${esc(pil[0].k)}</b> ได้ผลดีที่สุด เฉลี่ย ${xf(pil[0].s)} ของค่าปกติ`);
+  if (fmt[0] && fmt[0].s >= 1.1) good.push(`รูปแบบ <b>${TYPES[fmt[0].k]}</b> คนดูมากกว่ารูปแบบอื่น (${xf(fmt[0].s)})`);
+  if (slotAll[0] && slotAll[1]) good.push(`โพสต์ช่วง<b>${slotAll[0].sl.k}</b> (${slotAll[0].sl.t}) ได้ผลดีกว่าช่วง${slotAll[slotAll.length - 1].sl.k} ${xf(slotAll[0].s / slotAll[slotAll.length - 1].s)}`);
+  if (dn) bad.push(`${chb(dn.ch)} <b>${CH[dn.ch].name}</b> ยอดวิวเฉลี่ยต่อโพสต์ลดลง ${Math.abs(Math.round(dn.d * 100))}% ลองเปลี่ยนรูปแบบหรือเวลาโพสต์`);
+  if (low.length) bad.push(`<b>${low.length} โพสต์</b> ได้ยอดวิวต่ำกว่า 80% ของค่าปกติ ดูรายการด้านล่าง`);
+  const pw = pil.filter(p => p.s < .8).pop(); if (pw) bad.push(`หมวด <b>${esc(pw.k)}</b> ได้ผลต่ำ เฉลี่ย ${xf(pw.s)} ของค่าปกติ`);
+  if (miss.length) bad.push(`ยังขาดตัวเลข <b>${miss.length} รายการ</b> จากช่องทางที่ไม่มี API ภาพรวมจึงยังไม่ครบ <a href="#reports">ไปกรอก</a>`);
+  const tot = kp.v ? (kc.v - kp.v) / kp.v : null;
+  const last = S.sync?.[S.pid];
+  const rangeBtn = d => `<button aria-pressed="${D === d}" data-act="drange:${d}">${d} วัน</button>`;
+  const insight = (list, cls, icon, empty) => `<ul class="ins ${cls}">${list.slice(0, 4).map(t => `<li><span class="ins-ico">${icon}</span><span>${t}</span></li>`).join('') || `<li class="faint">${empty}</li>`}</ul>`;
+  const item = x => `<div class="li" data-act="open:${x.c.id}">${cover(x.c, 'sm')}<div class="grow"><div class="title">${esc(x.c.title)}</div><div class="sub">${fmtD(x.c.date)} · ${TYPES[x.c.type]} · ${fmtN(x.t.views)} วิว</div></div>${chbs(Object.keys(x.c.metrics))}<span class="xbadge ${x.s >= 1.2 ? 'hi' : x.s < .8 ? 'lo' : ''}" title="ยอดวิวเทียบค่าปกติของแต่ละช่องทาง">${xf(x.s)}</span></div>`;
+  return `${pageHead('ผลลัพธ์ทุกช่องทางในหน้าเดียว', 'Dashboard', 'ดูว่าอะไรได้ผลดี อะไรต้องปรับ เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน',
+    `<div class="seg">${rangeBtn(7)}${rangeBtn(30)}${rangeBtn(90)}</div><button class="btn" data-act="syncall">${ic('refresh', 'sm')}ดึงข้อมูลล่าสุด</button>`)}
+  <div class="fresh small muted">${ic('clock', 'sm')}<span>อัปเดตล่าสุด <b>${last ? ago(last) : '–'}</b> · ดึงจาก API อัตโนมัติทุก 6 ชั่วโมง · ช่องทางที่ไม่มี API ใช้ตัวเลขที่ทีมกรอก</span></div>
+  <section class="card summary">
+    <div class="sum-head"><span class="eyebrow">สรุป ${D} วันล่าสุด</span><h2>${tot == null ? 'ยังไม่มีข้อมูลช่วงก่อนให้เทียบ' : `ยอดวิวรวม${tot >= 0 ? 'เพิ่มขึ้น' : 'ลดลง'} <span class="${tot >= 0 ? 'up' : 'down'}">${Math.abs(tot * 100).toFixed(0)}%</span> จากช่วงก่อน`}</h2></div>
+    <div class="sum-cols"><div><h3 class="h-good">${ic('check', 'sm')}ที่ได้ผลดี</h3>${insight(good, 'good', '▲', 'ยังไม่มีจุดเด่นชัดเจนในช่วงนี้')}</div>
+    <div><h3 class="h-bad">${ic('info', 'sm')}ที่ต้องปรับ</h3>${insight(bad, 'bad', '!', 'ไม่มีจุดที่น่าห่วงในช่วงนี้')}</div></div>
+  </section>
+  <div class="kpis">
+    <div class="tile"><span class="eyebrow">ยอดวิวรวม</span><span class="k-val">${fmtN(kc.v)}</span><span class="k-sub">${delta(kc.v, kp.v)}</span></div>
+    <div class="tile"><span class="eyebrow">Engagement</span><span class="k-val">${fmtN(kc.e)}</span><span class="k-sub">${delta(kc.e, kp.e)}</span></div>
+    <div class="tile"><span class="eyebrow">Engagement rate</span><span class="k-val">${kc.v ? pct(kc.e / kc.v) : '–'}</span><span class="k-sub">${kp.v ? `ช่วงก่อน ${pct(kp.e / kp.v)}` : '<span class="faint">ไม่มีข้อมูลช่วงก่อน</span>'}</span></div>
+    <div class="tile"><span class="eyebrow">โพสต์ที่เผยแพร่</span><span class="k-val">${kc.n}</span><span class="k-sub">${kp.n ? `ช่วงก่อน ${kp.n} โพสต์` : '<span class="faint">ไม่มีข้อมูลช่วงก่อน</span>'}</span></div>
+  </div>
+  <section class="card" style="padding:6px 8px"><div class="card-head" style="padding:10px 10px 0"><h2>ผลแต่ละช่องทาง</h2><span class="sp small muted">สถานะดูจากยอดวิวเฉลี่ยต่อโพสต์ เทียบช่วงก่อน</span></div>
+    ${rows.length ? `<div class="scroll-x"><table class="tbl" style="min-width:760px"><thead><tr><th>ช่องทาง</th><th class="r">โพสต์</th><th class="r">ยอดวิวรวม</th><th class="r">เฉลี่ย/โพสต์</th><th class="r">เทียบช่วงก่อน</th><th class="r">ER</th><th>ข้อมูลจาก</th><th>สถานะ</th></tr></thead><tbody>
+    ${rows.map(r => `<tr style="cursor:default"><td><span class="row" style="gap:8px;flex-wrap:nowrap">${chb(r.ch)}<b>${CH[r.ch].name}</b></span></td><td class="r num">${r.a.n}</td><td class="r num">${fmtN(r.a.v)}</td><td class="r num">${fmtN(r.per)}</td><td class="r num">${dPct(r.d)}</td><td class="r num">${r.er == null ? '–' : pct(r.er)}</td>
+      <td>${r.a.api ? '<span class="src api">API อัตโนมัติ</span> ' : ''}${r.a.man ? '<span class="src manual">กรอกเอง</span>' : ''}</td><td>${verdict(r.d)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">ยังไม่มีโพสต์ที่เผยแพร่ในช่วงนี้</div>'}
+  </section>
+  <div class="cols">
+    <section class="card"><div class="card-head"><h2>ยอดวิวรายวัน</h2><span class="sp small muted">รวมทุกช่องทาง</span></div>${areaChart(dailySeries(D))}</section>
+    <section class="card"><div class="card-head"><h2>ช่วงเวลาที่โพสต์แล้วได้ผล</h2><span class="sp small muted">โพสต์ 90 วันล่าสุด</span></div>
+      ${hm.html}${slotAll[0] ? `<p class="small" style="margin-top:10px">${ic('star', 'sm')} รวมทุกวัน ช่วง<b>${slotAll[0].sl.k}</b> (${slotAll[0].sl.t}) ได้ผลดีที่สุด เฉลี่ย ${xf(slotAll[0].s)} ของค่าปกติ</p>` : ''}</section>
+  </div>
+  <div class="cols even">
+    <section class="card"><div class="card-head"><h2>โพสต์ที่ได้ผลดีที่สุด</h2><span class="pill t-ok plain">${top.length}</span></div>
+      ${top.length ? `<div class="list">${top.map(item).join('')}</div>` : '<div class="empty">ยังไม่มีโพสต์ที่ได้เกินค่าปกติในช่วงนี้</div>'}</section>
+    <section class="card"><div class="card-head"><h2>โพสต์ที่ต่ำกว่าค่าปกติ</h2><span class="pill t-bad plain">${low.length}</span></div>
+      ${low.length ? `<div class="list">${low.map(item).join('')}</div>` : '<div class="empty">ไม่มีโพสต์ที่ต่ำกว่าค่าปกติในช่วงนี้</div>'}</section>
+  </div>
+  <div class="cols even">
+    <section class="card"><div class="card-head"><h2>แยกตามหมวด</h2></div>${scoreBars(pil, k => k)}</section>
+    <section class="card"><div class="card-head"><h2>แยกตามรูปแบบ</h2></div>${scoreBars(fmt, k => TYPES[k])}</section>
+  </div>
+  <p class="small faint">“ค่าปกติ” คือยอดวิวกลางต่อโพสต์ของแต่ละช่องทางใน 90 วันล่าสุด ใช้เทียบโพสต์ข้ามช่องทางที่มีฐานคนดูต่างกันได้ เช่น 1.5× = ดีกว่าปกติครึ่งเท่า</p>`;
 }
 
 /* ---------- favorites ---------- */
@@ -844,7 +998,16 @@ function syncMetrics(only) {
       if (m && m.src === 'api') { for (const k of Object.keys(FIELDS)) if (m[k] != null) m[k] = Math.round(m[k] * (1 + rnd() * .05)); }
       else c.metrics[ch] = { ...genMetrics(c, ch, rnd, age), src: 'api', at: toLocal(NOW()) };
       n++; } }
+  if (!only) (S.sync ||= {})[S.pid] = toLocal(NOW());
   return n;
+}
+/* ระบบจริง: worker ดึงสถิติจาก API ทุก 6 ชม. ตัวอย่างนี้จำลองด้วยการเช็กทุก 30 วินาที */
+function autoSync() {
+  const keep = S.pid; let n = 0;
+  for (const p of S.projects) { const last = S.sync?.[p.id]; if (last && NOW() - parse(last) < 6 * 36e5) continue;
+    S.pid = p.id; if (CH_ORDER.some(statsOk)) { syncMetrics(); n++; } }
+  S.pid = keep;
+  if (n) { save(); if (me() && currentView() === 'dashboard') render(); }
 }
 function runScheduled() {
   let n = 0; const keep = S.pid;
@@ -909,6 +1072,8 @@ const ACT = {
   metrics(_, id, ch) { UI.modal = { kind: 'metrics', id, ch }; UI.anim = true; render(); },
   sync(_, id) { const n = syncMetrics(id); save(); toast(`อัปเดตสถิติจาก API แล้ว ${n} ช่องทาง`); render(); },
   range(_, d) { UI.range = +d; render(); },
+  drange(_, d) { UI.dRange = +d; render(); },
+  syncall() { const n = syncMetrics(); save(); toast(`ดึงสถิติล่าสุดจาก API แล้ว ${n} รายการ`); render(); },
   calmove(_, d) { const n = +d; const now = NOW(); if (!n) { UI.cal = { y: now.getFullYear(), m: now.getMonth() }; UI.calDay = dayKey(now); } else { const t = new Date(UI.cal.y, UI.cal.m + n, 1); UI.cal = { y: t.getFullYear(), m: t.getMonth() }; } render(); },
   calday(_, k) { UI.calDay = k; render(); },
   wizard(_, ch) { UI.modal = { kind: 'wizard', ch, step: 0, maxStep: 0 }; UI.anim = true; render(); },
@@ -1024,5 +1189,7 @@ editorHTML = M => {
 
 runScheduled();
 setInterval(runScheduled, 30000);
+autoSync();
+setInterval(autoSync, 30000);
 render();
 })();
