@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 /* Layout: floating sidebar panel + working canvas; drawer slides in from the right for content detail.
-   Color: cool ink neutrals biased toward the cobalt accent; status colors are semantic and separate. */
+   Color: neutral greys for the interface; one blue (accent) for actions, selection and the main data series.
+   Results speak in three colours only: ok = ดี/เพิ่มขึ้น, bad = ต้องปรับ/ลดลง, warn = รอ/ต้องทำ.
+   Channel brand colours appear only where the channel itself is the subject. */
 :root {
-  --bg: #F3F4F9;
+  --bg: #F4F5F7;
   --surface: #FFFFFF;
-  --surface-2: #ECEEF5;
-  --line: #DADDE8;
-  --fg: #141829;
-  --muted: #5A6077;
-  --faint: #8A90A6;
-  --accent: #3E4FE0;
+  --surface-2: #F1F3F6;
+  --line: #E4E7EC;
+  --fg: #171B24;
+  --muted: #5C6371;
+  --faint: #8E94A0;
+  --accent: #3451C6;
   --accent-ink: #FFFFFF;
-  --accent-soft: #E4E7FD;
-  --ok: #0F7F55;   --ok-soft: #DCF2E8;
-  --warn: #A35F00; --warn-soft: #FBEBD3;
-  --bad: #C2313B;  --bad-soft: #FBE1E3;
+  --accent-soft: #E9EDFB;
+  --ok: #12795A;   --ok-soft: #E2F3EB;
+  --warn: #A35F00; --warn-soft: #FBF0DC;
+  --bad: #C03A3A;  --bad-soft: #FBE7E7;
   --info: #2763C4; --info-soft: #E0EBFB;
   --teal: #0B7E8C; --teal-soft: #DAF1F3;
   --fav: #D99400;
@@ -28,11 +30,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0D1020; --surface: #151A2D; --surface-2: #1D2238; --line: #2A3150;
-    --fg: #E7E9F4; --muted: #9BA1BA; --faint: #6E7491;
-    --accent: #8391FF; --accent-ink: #0D1020; --accent-soft: #232A57;
-    --ok: #45D19A; --ok-soft: #12322A; --warn: #F0B45A; --warn-soft: #382A12;
-    --bad: #FF7C84; --bad-soft: #3A1A20; --info: #79A8FF; --info-soft: #182A4A;
+    --bg: #0F1115; --surface: #171A20; --surface-2: #1F232B; --line: #2B3039;
+    --fg: #E8EAEE; --muted: #A1A7B2; --faint: #737985;
+    --accent: #8EA2FF; --accent-ink: #0F1115; --accent-soft: #232B4A;
+    --ok: #4CC994; --ok-soft: #14302A; --warn: #F0B45A; --warn-soft: #382A12;
+    --bad: #FF8080; --bad-soft: #3A1C1F; --info: #79A8FF; --info-soft: #182A4A;
     --teal: #4FD0DD; --teal-soft: #0F3036; --fav: #FFC53D;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
     --scrim: rgba(0,0,0,.55);
@@ -40,11 +42,11 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0D1020; --surface: #151A2D; --surface-2: #1D2238; --line: #2A3150;
-  --fg: #E7E9F4; --muted: #9BA1BA; --faint: #6E7491;
-  --accent: #8391FF; --accent-ink: #0D1020; --accent-soft: #232A57;
-  --ok: #45D19A; --ok-soft: #12322A; --warn: #F0B45A; --warn-soft: #382A12;
-  --bad: #FF7C84; --bad-soft: #3A1A20; --info: #79A8FF; --info-soft: #182A4A;
+  --bg: #0F1115; --surface: #171A20; --surface-2: #1F232B; --line: #2B3039;
+  --fg: #E8EAEE; --muted: #A1A7B2; --faint: #737985;
+  --accent: #8EA2FF; --accent-ink: #0F1115; --accent-soft: #232B4A;
+  --ok: #4CC994; --ok-soft: #14302A; --warn: #F0B45A; --warn-soft: #382A12;
+  --bad: #FF8080; --bad-soft: #3A1C1F; --info: #79A8FF; --info-soft: #182A4A;
   --teal: #4FD0DD; --teal-soft: #0F3036; --fav: #FFC53D;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
   --scrim: rgba(0,0,0,.55);
@@ -55,8 +57,8 @@
 html, body { min-height: 100%; }
 body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px; line-height: 1.55; }
 h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
-h1 { font-size: clamp(24px, 3vw, 30px); font-weight: 700; line-height: 1.2; }
-h2 { font-size: 17px; font-weight: 600; }
+h1 { font-size: clamp(24px, 2.6vw, 28px); font-weight: 700; line-height: 1.2; }
+h2 { font-size: 16px; font-weight: 650; }
 h3 { font-size: 15px; font-weight: 600; }
 p { margin: 0; }
 a { color: var(--accent); }
@@ -66,7 +68,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
 .small { font-size: 12.5px; }
-.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
+.eyebrow { font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .ico.sm { width: 15px; height: 15px; }
 .ico.filled { fill: currentColor; }
@@ -79,13 +81,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand-name { font-family: var(--f-display); font-weight: 700; font-size: 17px; line-height: 1.1; }
 .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .nav-group { display: flex; flex-direction: column; gap: 2px; }
-.nav-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; padding: 8px 10px 4px; }
+.nav-label { font-size: 12px; color: var(--faint); font-weight: 500; padding: 10px 10px 4px; }
 .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .nav a:hover { background: var(--surface-2); color: var(--fg); }
 .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
 .nav .count { margin-left: auto; font-size: 11.5px; font-family: var(--f-mono); background: var(--warn-soft); color: var(--warn); border-radius: 999px; padding: 0 7px; }
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-.demo-note { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
+.demo-note { padding: 0 10px; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .topbar { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .crumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; min-width: 0; }
@@ -130,14 +132,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .check input { accent-color: var(--accent); width: 16px; height: 16px; }
 
 /* Surfaces */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-width: 0; }
 .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
 .card-head .sp { margin-left: auto; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
 a.tile:hover { border-color: var(--accent); }
-.tile .k-val { font-family: var(--f-display); font-size: 30px; font-weight: 700; line-height: 1.1; }
+.tile .k-val { font-family: var(--f-display); font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 .tile .k-sub { font-size: 12.5px; color: var(--muted); }
 .tile.warn .k-val { color: var(--warn); }
 .tile.bad .k-val { color: var(--bad); }
@@ -158,6 +160,8 @@ a.tile:hover { border-color: var(--accent); }
 .d-neutral { background: var(--faint); } .d-info { background: var(--info); } .d-warn { background: var(--warn); } .d-bad { background: var(--bad); } .d-accent { background: var(--accent); } .d-teal { background: var(--teal); } .d-ok { background: var(--ok); }
 .chb { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 10px; font-weight: 700; flex: none; letter-spacing: -.02em; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .chb.lg { width: 40px; height: 40px; border-radius: 11px; font-size: 15px; }
+/* ในรายการคอนเทนต์ ช่องทางเป็นข้อมูลประกอบ ใช้ป้ายสีเทา (สีแบรนด์ใช้เฉพาะที่ช่องทางเป็นเรื่องหลัก) */
+.chs.mono .chb { background: var(--surface-2) !important; color: var(--muted) !important; box-shadow: inset 0 0 0 1px var(--line); font-size: 9.5px; }
 .chs { display: inline-flex; gap: 3px; flex-wrap: wrap; }
 .av { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 600; flex: none; color: #fff; }
 .av.lg { width: 44px; height: 44px; font-size: 16px; }
@@ -180,7 +184,7 @@ a.tile:hover { border-color: var(--accent); }
 .task-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }
 .scroll-x { overflow-x: auto; }
 .tbl { width: 100%; border-collapse: collapse; min-width: 720px; }
-.tbl th { text-align: left; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .tbl td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .tbl tbody tr { cursor: pointer; }
 .tbl tbody tr:hover td { background: var(--surface-2); }
@@ -266,10 +270,9 @@ a.tile:hover { border-color: var(--accent); }
 .bar-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 .bar-fill.manual { background: repeating-linear-gradient(135deg, var(--warn) 0 6px, color-mix(in srgb, var(--warn) 60%, transparent) 6px 10px); }
-.src { font-size: 11px; font-weight: 600; border-radius: 5px; padding: 0 6px; }
-.src.api { background: var(--ok-soft); color: var(--ok); }
-.src.manual { background: var(--warn-soft); color: var(--warn); }
-.src.miss { background: var(--bad-soft); color: var(--bad); }
+/* ที่มาของตัวเลขเป็นข้อมูลประกอบ จึงเป็นสีเทา ยกเว้น "ขาด" ที่ต้องลงมือ */
+.src { font-size: 11.5px; font-weight: 500; border-radius: 5px; padding: 0 6px; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+.src.miss { background: var(--warn-soft); color: var(--warn); }
 
 /* Drawer & modal */
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
