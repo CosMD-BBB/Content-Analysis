@@ -14,4 +14,5 @@ export type Role = (typeof ROLES)[number];
 export const PUBLISH_STATES = ["pending", "posted", "manual_todo", "manual_done", "failed"] as const;
 export type PublishState = (typeof PUBLISH_STATES)[number];
 
-export type ChannelStatus = "not_connected" | "connected" | "coming_soon";
+/** expired = เคยเชื่อมแล้วแต่โทเค็นใช้ไม่ได้ ต้องกดเชื่อมต่อใหม่ */
+export type ChannelStatus = "not_connected" | "connected" | "expired" | "coming_soon";

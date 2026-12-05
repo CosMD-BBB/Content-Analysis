@@ -18,7 +18,8 @@ export const ERR: Record<string, string> = {
   already_member: "คนนี้อยู่ในโปรเจกต์แล้ว",
   validation: "ข้อมูลไม่ครบหรือไม่ถูกต้อง",
 };
-export const errText = (code?: string) => (code ? ERR[code] ?? "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง" : "");
+/** รหัสที่ขึ้นต้นด้วย msg: คือข้อความอธิบายพร้อมวิธีแก้ (เช่น จากการเชื่อมต่อแพลตฟอร์ม) แสดงตามนั้นเลย */
+export const errText = (code?: string) => (!code ? "" : code.startsWith("msg:") ? code.slice(4) : ERR[code] ?? "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง");
 
 export const ROLE_LABEL = { admin: "ผู้ดูแลโปรเจกต์", manager: "หัวหน้าคอนเทนต์", creator: "ครีเอเตอร์", analyst: "ฝ่ายวิเคราะห์" } as const;
 export const ROLE_DESC = {

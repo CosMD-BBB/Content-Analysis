@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, sql } from "drizzle-orm";
 import { requireMember, requirePerm } from "../access/guard";
 import type { DB } from "../db/client";
 import {
@@ -10,6 +10,8 @@ import { newToken } from "../lib/tokens";
 import { DEFAULT_PILLARS, DEFAULT_WORK_TYPES, initialChannelStatus } from "./defaults";
 
 const INVITE_DAYS = 7;
+
+const { secret: _secret, ...safeChannelColumns } = getTableColumns(channels);
 
 async function isSuperAdmin(db: DB, userId: string) {
   const [u] = await db.select({ s: users.isSuperAdmin }).from(users).where(eq(users.id, userId));
@@ -63,7 +65,8 @@ export async function getProjectContext(db: DB, userId: string, projectId: strin
   const [wt, pl, ch] = await Promise.all([
     db.select().from(workTypes).where(eq(workTypes.projectId, projectId)).orderBy(asc(workTypes.sortOrder)),
     db.select().from(pillars).where(eq(pillars.projectId, projectId)).orderBy(asc(pillars.sortOrder)),
-    db.select().from(channels).where(eq(channels.projectId, projectId)),
+    // ไม่ดึงคอลัมน์ secret (โทเค็นที่เข้ารหัส) เพราะข้อมูลนี้ถูกส่งต่อไปถึงหน้าเว็บ
+    db.select(safeChannelColumns).from(channels).where(eq(channels.projectId, projectId)),
   ]);
   return { project, ...access, workTypes: wt, pillars: pl, channels: ch };
 }

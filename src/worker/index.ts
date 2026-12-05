@@ -3,9 +3,12 @@
  * - ทุก 1 นาที: โพสต์งานที่ตั้งเวลาไว้และถึงเวลาแล้ว
  * - โพสต์แต่ละช่องทางผ่าน API (ลองใหม่สูงสุด 3 ครั้ง)
  * - ทุกวัน 09:00 เวลาไทย: เตือนงานที่ใกล้กำหนดแต่ยังไม่ส่ง
+ * - ทุก 6 ชม.: ดึงสถิติจาก API ของทุกช่องทางที่เชื่อมต่อแล้ว (และทันทีหลังเชื่อมต่อ)
+ * - ทุกวัน 08:30: เตือนแอดมินเมื่อการเชื่อมต่อใกล้หมดอายุ
  */
 import { PgBoss } from "pg-boss";
 import { createDb } from "../db/client";
+import { checkExpiry, syncAll, syncChannelById } from "../connect/service";
 import { notifyDueSoon, notifyPublished } from "../notify/service";
 import { publishDue, runChannelPublish } from "../publish/service";
 import { ensureQueues, Q } from "./queue";
@@ -20,6 +23,8 @@ async function main() {
   await ensureQueues(boss);
   await boss.schedule(Q.scan, "* * * * *", null, { tz: "Asia/Bangkok" });
   await boss.schedule(Q.dueSoon, "0 9 * * *", null, { tz: "Asia/Bangkok" });
+  await boss.schedule(Q.sync, "15 */6 * * *", null, { tz: "Asia/Bangkok" });
+  await boss.schedule(Q.expiry, "30 8 * * *", null, { tz: "Asia/Bangkok" });
 
   await boss.work(Q.scan, async () => {
     const r = await publishDue(db);
@@ -34,6 +39,18 @@ async function main() {
   await boss.work(Q.dueSoon, async () => {
     const n = await notifyDueSoon(db);
     console.log(`[due-soon] notified ${n}`);
+  });
+  await boss.work(Q.sync, async () => {
+    const r = await syncAll(db);
+    console.log(`[sync] ${r.map((x) => `${x.platform}:${x.error ? "error" : x.updated}`).join(" ") || "no connected channels"}`);
+  });
+  await boss.work<{ channelId: string }>(Q.syncOne, async ([job]) => {
+    const r = await syncChannelById(db, job.data.channelId);
+    console.log(`[sync-one] ${r?.platform} → ${r?.error ?? `${r?.updated} updated`}`);
+  });
+  await boss.work(Q.expiry, async () => {
+    const n = await checkExpiry(db);
+    console.log(`[expiry] warned ${n}`);
   });
   console.log("worker started");
   const stop = async () => { await boss.stop(); process.exit(0); };

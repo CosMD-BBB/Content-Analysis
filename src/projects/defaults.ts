@@ -20,4 +20,4 @@ export const DEFAULT_PILLARS: { name: string; color: string }[] = [
 ];
 
 /** ระยะ 1: ทุกช่องทางยังเชื่อมจริงไม่ได้ ยกเว้น Lemon8 ที่ไม่มี API (ไม่ต้องเชื่อม) */
-export const initialChannelStatus = (p: Platform) => (p === "lemon8" ? "not_connected" : "coming_soon") as "not_connected" | "coming_soon";
+export const initialChannelStatus = (_p: Platform) => "not_connected" as const;

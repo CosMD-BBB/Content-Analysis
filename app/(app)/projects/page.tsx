@@ -42,6 +42,12 @@ export default async function ProjectsPage() {
           <div className="card empty">ยังไม่มีโปรเจกต์ สร้างโปรเจกต์แรกสำหรับบริษัทที่ดูแลได้เลย</div>
         )}
         {user.isSuperAdmin && (
+          <Link href="/setup" className="card pcard" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Icon name="link" />
+            <div><h2>ตั้งค่าการเชื่อมต่อแพลตฟอร์ม</h2><div className="small muted">สมัครแอปนักพัฒนาของ Meta, TikTok, X, Google ครั้งเดียว แล้วทุกโปรเจกต์กดเชื่อมต่อได้ด้วยปุ่มเดียว</div></div>
+          </Link>
+        )}
+        {user.isSuperAdmin && (
           <section className="card">
             <div className="card-head"><h2>สร้างโปรเจกต์ใหม่</h2><span className="sp small muted">1 โปรเจกต์ = 1 บริษัทหรือแบรนด์</span></div>
             <ActionForm action={createProjectAction} className="inline-form">

@@ -22,7 +22,8 @@ test("new project has 8 work types, 5 pillars, 8 channels, creator is admin", as
   expect(ctx.pillars).toHaveLength(5);
   expect(ctx.channels).toHaveLength(8);
   expect(ctx.channels.find((c) => c.platform === "lemon8")!.status).toBe("not_connected");
-  expect(ctx.channels.find((c) => c.platform === "facebook")!.status).toBe("coming_soon");
+  expect(ctx.channels.find((c) => c.platform === "facebook")!.status).toBe("not_connected");
+  expect("secret" in ctx.channels[0]).toBe(false);
   const [m] = await db.select().from(memberships).where(eq(memberships.userId, owner.id));
   expect(m.role).toBe("admin");
 });

@@ -100,9 +100,39 @@ export const channels = pgTable(
     platform: text("platform").$type<Platform>().notNull(),
     status: text("status").$type<ChannelStatus>().notNull(),
     accountName: text("account_name"),
+    /** รหัสบัญชีบนแพลตฟอร์ม (เพจ, บัญชี IG, ช่อง, open_id, GA4 property) */
+    accountId: text("account_id"),
+    /** โทเค็นและค่าลับของบัญชี เข้ารหัสด้วย SECRET_KEY */
+    secret: text("secret"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    checks: jsonb("checks").$type<{ label: string; ok: boolean; hint?: string }[]>(),
+    connectedAt: timestamp("connected_at", { withTimezone: true }),
+    connectedBy: uuid("connected_by").references(() => users.id, { onDelete: "set null" }),
+    lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
+    lastError: text("last_error"),
   },
   (t) => [unique("channels_project_platform").on(t.projectId, t.platform)],
 );
+
+/** รหัสแอปนักพัฒนาของแต่ละแพลตฟอร์ม (ตั้งครั้งเดียวต่อระบบ โดยเจ้าของระบบ) เข้ารหัสด้วย SECRET_KEY */
+export const appCredentials = pgTable("app_credentials", {
+  app: text("app").primaryKey(),
+  data: text("data").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+});
+
+/** การเชื่อมต่อที่กำลังทำอยู่ (ระหว่างไปหน้ายืนยันของแพลตฟอร์ม และตอนเลือกเพจ) อายุ 30 นาที */
+export const oauthStates = pgTable("oauth_states", {
+  state: text("state").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  platform: text("platform").$type<Platform>().notNull(),
+  verifier: text("verifier").notNull(),
+  /** บัญชีที่ได้กลับมา (เข้ารหัส) รอให้ผู้ใช้เลือก */
+  accounts: text("accounts"),
+  createdAt: createdAt(),
+});
 
 export const contents = pgTable(
   "contents",

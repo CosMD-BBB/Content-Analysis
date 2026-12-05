@@ -8,6 +8,6 @@ export default defineConfig({
     globalSetup: ["tests/global-setup.ts"],
     fileParallelism: false,
     testTimeout: 20000,
-    env: { TZ: "UTC", BCRYPT_COST: "4" },
+    env: { TZ: "UTC", BCRYPT_COST: "4", SECRET_KEY: "test-secret-key-0123456789abcdef0123456789", APP_URL: "https://cs.test" },
   },
 });
